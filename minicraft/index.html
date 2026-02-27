@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Elite | Sardor Nurillayev</title>
+    <link rel="icon" href="./download.jfif">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Rajdhani:wght@300;500;700&family=Press+Start+2P&display=swap');
+
+        :root {
+            --primary: #4ade80;
+            --primary-glow: rgba(74, 222, 128, 0.5);
+            --bg-dark: #050505;
+            --card-bg: rgba(15, 15, 15, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; 
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(1px);
+        }
+
+        .mc-font {
+            font-family: 'Press+Start+2P', cursive;
+        }
+
+        .header-font {
+            font-family: 'Syncopate', sans-serif;
+            letter-spacing: 5px;
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .neon-border {
+            position: relative;
+            border-radius: 1rem;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .neon-border::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, transparent, transparent, var(--primary));
+            animation: rotateBorder 4s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotateBorder {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .neon-inner {
+            position: relative;
+            z-index: 1;
+            background: var(--bg-dark);
+            margin: 2px;
+            border-radius: 0.9rem;
+            width: calc(100% - 4px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .float {
+            animation: floating 6s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(5deg); }
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: var(--primary);
+            z-index: 1000;
+            width: 0%;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-cursor"></div>
+    <div id="scroll-progress"></div>
+    <canvas id="particle-canvas"></canvas>
+
+    <!-- Navigatsiya -->
+    <nav class="fixed w-full z-[100] px-6 lg:px-10 py-6 flex justify-between items-center transition-all duration-500" id="navbar">
+        <div class="flex items-center gap-4 group">
+            <div class="relative w-12 h-12">
+                <div class="absolute inset-0 bg-green-500 blur-lg opacity-30 group-hover:opacity-100 transition-opacity"></div>
+                <div class="relative bg-black border border-green-500 w-full h-full flex items-center justify-center rounded-lg rotate-3 group-hover:rotate-12 transition-transform">
+                    <i class="fas fa-cube text-green-400 text-xl"></i>
+                </div>
+            </div>
+            <div>
+                <h1 class="header-font text-xs font-bold text-white mb-0.5">MINECRAFT</h1>
+                <p class="text-[8px] text-green-500 mc-font tracking-widest">DOMINATION</p>
+            </div>
+        </div>
+
+        <div class="hidden lg:flex items-center gap-10 font-medium tracking-[0.2em] text-[10px] header-font">
+            <a href="#home" class="hover:text-green-400 transition-colors">BOSH SAHIFA</a>
+            <a href="#stats" class="hover:text-green-400 transition-colors">STATISTIKA</a>
+            <a href="#versions" class="hover:text-green-400 transition-colors">ARSENAL</a>
+            <a href="#mechanics" class="hover:text-green-400 transition-colors">MEXANIKA</a>
+            <a href="https://t.me/s_nurillayev27" target="_blank" class="px-6 py-2.5 glass-panel border border-green-500/30 text-green-400 hover:bg-green-500 hover:text-black transition-all rounded-full">ALOQA</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="min-h-screen flex items-center justify-center pt-24 px-6 lg:px-10">
+        <div class="max-w-[1400px] w-full grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <div class="space-y-8">
+                <div class="flex items-center gap-4">
+                    <span class="w-12 h-[1px] bg-green-500"></span>
+                    <span class="text-green-500 mc-font text-[9px] tracking-widest uppercase">Cheksiz Quvvat v4.0</span>
+                </div>
+                <h2 class="text-5xl lg:text-8xl font-bold header-font leading-tight glow-text">
+                    TASLIM <br> <span class="text-green-500">BO'LMA!</span>
+                </h2>
+                <p class="text-xl lg:text-2xl text-white font-medium max-w-lg leading-relaxed italic opacity-90">
+                    "Bu shunchaki o'yin emas, bu sening yangi imperiyang. Dunyo sening qo'lingda!"
+                </p>
+                <div class="flex flex-wrap gap-6">
+                    <a href="https://www.minecraft.net/en-us/download" target="_blank" class="px-10 py-5 bg-green-500 text-black mc-font text-[10px] font-black hover:scale-110 transition-all shadow-[0_0_30px_rgba(74,222,128,0.4)] flex items-center">
+                        HOZIROQ JANGGA!
+                    </a>
+                </div>
+            </div>
+            
+            <div class="relative flex justify-center">
+                <div class="absolute inset-0 bg-green-500/10 blur-[120px] animate-pulse"></div>
+                <div class="float relative z-10 w-full max-w-sm lg:max-w-md">
+                    <img src="./download (1).jfif" 
+                         alt="Minecraft Hero" class="w-full h-auto drop-shadow-[0_0_50px_rgba(74,222,128,0.3)]">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistika Bo'limi -->
+    <section id="stats" class="py-20 px-6 lg:px-10 border-y border-white/5 bg-[#030303]">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-10 text-center">
+            <div class="stat-card p-6 lg:p-10 glass-panel border border-white/10 transition-all">
+                <h3 class="text-3xl lg:text-5xl font-bold text-green-500 mb-2 header-font">238M+</h3>
+                <p class="mc-font text-[8px] text-gray-400 uppercase tracking-widest">Sotilganlar</p>
+            </div>
+            <div class="stat-card p-6 lg:p-10 glass-panel border border-white/10 transition-all">
+                <h3 class="text-3xl lg:text-5xl font-bold text-green-500 mb-2 header-font">140M</h3>
+                <p class="mc-font text-[8px] text-gray-400 uppercase tracking-widest">Aktivlar</p>
+            </div>
+            <div class="stat-card p-6 lg:p-10 glass-panel border border-white/10 transition-all">
+                <h3 class="text-3xl lg:text-5xl font-bold text-green-500 mb-2 header-font">∞</h3>
+                <p class="mc-font text-[8px] text-gray-400 uppercase tracking-widest">Imkoniyat</p>
+            </div>
+            <div class="stat-card p-6 lg:p-10 glass-panel border border-white/10 transition-all">
+                <h3 class="text-3xl lg:text-5xl font-bold text-green-500 mb-2 header-font">15Y</h3>
+                <p class="mc-font text-[8px] text-gray-400 uppercase tracking-widest">Tarix</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Version Cards -->
+    <section id="versions" class="py-24 px-6 lg:px-10">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16">
+                <h3 class="mc-font text-2xl lg:text-3xl text-white mb-4 tracking-tighter">ARSENAL TANLOVI</h3>
+                <p class="text-green-500 uppercase tracking-[0.4em] text-[9px] font-bold">Har bir platformada o'z o'rningni top</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="neon-border min-h-[450px]">
+                    <div class="neon-inner p-8 flex flex-col h-full">
+                        <div class="flex-grow space-y-6">
+                            <i class="fas fa-terminal text-4xl text-green-500"></i>
+                            <h4 class="text-3xl font-bold header-font">JAVA CORE</h4>
+                            <p class="text-gray-300 text-base font-medium leading-relaxed">
+                                Professional modderlar va texnik arxitektorlar uchun original yadroli tizim. Erkinlik bu yerda boshlanadi.
+                            </p>
+                        </div>
+                        <a href="https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc" target="_blank" class="mt-8 bg-green-500/10 py-4 text-center text-green-500 mc-font text-[9px] border border-green-500/30 hover:bg-green-500 hover:text-black transition-all">
+                            YADRONI TEKSHIRISH
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 2 (Featured) -->
+                <div class="glass-panel min-h-[450px] p-8 border-b-4 border-green-500 flex flex-col relative overflow-hidden">
+                    <div class="flex-grow space-y-6">
+                        <div class="flex justify-between items-start">
+                            <i class="fas fa-rocket text-4xl text-green-500 animate-bounce"></i>
+                            <span class="bg-white text-black px-3 py-1 text-[8px] mc-font font-bold uppercase">Legend</span>
+                        </div>
+                        <h4 class="text-3xl font-bold header-font">BEDROCK</h4>
+                        <p class="text-white text-base font-bold leading-relaxed">
+                            Cross-platform qudrati. Telefon, Konsol yoki PC - farqi yo'q. Bir vaqtning o'zida hamma joyda bo'l!
+                        </p>
+                    </div>
+                    <a href="https://www.minecraft.net/en-us/download" target="_blank" class="mt-8 w-full py-4 bg-green-500 text-black mc-font text-[9px] font-black hover:scale-105 transition-transform text-center flex items-center justify-center">
+                        HOZIROQ YUKLAB OL!
+                    </a>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="neon-border min-h-[450px]">
+                    <div class="neon-inner p-8 flex flex-col h-full">
+                        <div class="flex-grow space-y-6">
+                            <i class="fas fa-brain text-4xl text-blue-400"></i>
+                            <h4 class="text-3xl font-bold header-font">EDUCATION</h4>
+                            <p class="text-gray-300 text-base font-medium leading-relaxed">
+                                Kimyo, Matematika va Dasturlashni o'yin ichida o'rgan. Aqlli avlodning aqlli tanlovi.
+                            </p>
+                        </div>
+                        <a href="https://www.youtube.com/results?search_query=minecraft+education+edition+tutorial+uzbek" target="_blank" class="mt-8 bg-blue-500/10 py-4 text-center text-blue-400 mc-font text-[9px] border border-blue-500/30 hover:bg-blue-400 hover:text-black transition-all">
+                            DARSNI BOSHLASH
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- O'yin Mexanikasi -->
+    <section id="mechanics" class="py-24 px-6 lg:px-10 bg-[#080808]">
+        <div class="max-w-7xl mx-auto">
+            <h3 class="mc-font text-2xl lg:text-3xl text-white mb-16 text-center">O'YIN MEXANIKASI</h3>
+            <div class="grid md:grid-cols-2 gap-10 lg:gap-16">
+                <div class="flex gap-6 group">
+                    <div class="w-16 h-16 shrink-0 glass-panel flex items-center justify-center border border-green-500/20 group-hover:border-green-500 transition-colors">
+                        <i class="fas fa-hammer text-2xl text-green-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <h4 class="text-xl header-font font-bold">CRAFTING SYSTEM</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">3x3 setkada millionlab kombinatsiyalar. Har bir resurs yangi imkoniyat eshigi demakdir.</p>
+                    </div>
+                </div>
+                <div class="flex gap-6 group">
+                    <div class="w-16 h-16 shrink-0 glass-panel flex items-center justify-center border border-green-500/20 group-hover:border-green-500 transition-colors">
+                        <i class="fas fa-shield-alt text-2xl text-green-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <h4 class="text-xl header-font font-bold">PVP & SURVIVAL</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Omon qolish instinkti va jangovar mahorat. Faqat eng kuchlilar imperiya qura oladi.</p>
+                    </div>
+                </div>
+                <div class="flex gap-6 group">
+                    <div class="w-16 h-16 shrink-0 glass-panel flex items-center justify-center border border-green-500/20 group-hover:border-green-500 transition-colors">
+                        <i class="fas fa-project-diagram text-2xl text-green-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <h4 class="text-xl header-font font-bold">REDSTONE LOGIC</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Haqiqiy kompyuterlarni o'yin ichida quring. Mantiqiy elementlar va avtomatizatsiya cho'qqisi.</p>
+                    </div>
+                </div>
+                <div class="flex gap-6 group">
+                    <div class="w-16 h-16 shrink-0 glass-panel flex items-center justify-center border border-green-500/20 group-hover:border-green-500 transition-colors">
+                        <i class="fas fa-mountain text-2xl text-green-500"></i>
+                    </div>
+                    <div class="space-y-3">
+                        <h4 class="text-xl header-font font-bold">BIOME VARIETY</h4>
+                        <p class="text-gray-400 text-sm leading-relaxed">Chuldan tortib muzliklargacha. Dunyo cheksiz va u har safar takrorlanmas tarzda yaratiladi.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Professional Yutuqlar -->
+    <section class="py-24 px-6 lg:px-10">
+        <div class="max-w-7xl mx-auto border-l-2 border-green-500 pl-6 lg:pl-10">
+            <h3 class="mc-font text-xl lg:text-2xl text-green-500 mb-12 uppercase tracking-tighter">Professional Yutuqlar</h3>
+            <div class="space-y-6">
+                <div class="glass-panel p-5 flex justify-between items-center group hover:bg-green-500/5 transition-all">
+                    <div>
+                        <h5 class="text-lg font-bold header-font">THE ENDER KILLER</h5>
+                        <p class="text-gray-500 text-xs">Ender Ajdahosini mag'lub etganlar uchun status.</p>
+                    </div>
+                    <span class="mc-font text-[9px] text-green-500">UNLOCKED</span>
+                </div>
+                <div class="glass-panel p-5 flex justify-between items-center group hover:bg-green-500/5 transition-all">
+                    <div>
+                        <h5 class="text-lg font-bold header-font">DIAMOND MASTER</h5>
+                        <p class="text-gray-500 text-xs">To'liq olmosli arsenalni yig'ish mahorati.</p>
+                    </div>
+                    <span class="mc-font text-[9px] text-green-500">GOLDEN</span>
+                </div>
+                <div class="glass-panel p-5 flex justify-between items-center group hover:bg-green-500/5 transition-all">
+                    <div>
+                        <h5 class="text-lg font-bold header-font">SPEEDRUNNER</h5>
+                        <p class="text-gray-500 text-xs">O'yinni rekord darajada qisqa vaqtda tugatish.</p>
+                    </div>
+                    <span class="mc-font text-[9px] text-gray-400">LOCKED</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-16 border-t border-white/5 bg-black">
+        <div class="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-3 gap-16 lg:gap-20">
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-green-500 flex items-center justify-center rounded-lg shadow-lg">
+                        <i class="fas fa-crown text-black"></i>
+                    </div>
+                    <span class="header-font text-lg font-black italic tracking-widest">SARDOR <span class="text-green-500">LEGEND</span></span>
+                </div>
+                <p class="text-gray-400 text-xs leading-relaxed uppercase tracking-[2px]">
+                    Oddiylikdan voz kech. <br> Mukammallikka intil.
+                </p>
+            </div>
+
+            <div class="flex flex-col gap-5">
+                <h5 class="mc-font text-[10px] text-green-500">ALOQA KANALLARI</h5>
+                <div class="flex gap-4">
+                    <a href="https://t.me/s_nurillayev27" target="_blank" class="w-14 h-14 glass-panel border border-green-500/20 flex items-center justify-center hover:scale-110 hover:border-green-500 text-2xl transition-all">
+                        <i class="fab fa-telegram-plane"></i>
+                    </a>
+                    <!-- Instagram linki yangilandi -->
+                    <a href="https://instagram.com/sardorbek_01_77" target="_blank" class="w-14 h-14 glass-panel border border-pink-500/20 flex items-center justify-center hover:scale-110 hover:border-pink-500 text-2xl transition-all">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h5 class="mc-font text-[10px] text-green-500">TEXNIK STATUS</h5>
+                <p class="text-white header-font text-[11px] font-bold">ENGINE: CUSTOM JS v4.0</p>
+                <p class="text-gray-500 text-[9px] mc-font">© 2024 Sardor Nurillayev. Hamma huquqlar himoyalangan.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1; 
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.4 + 0.1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(74, 222, 128, ${this.opacity})`;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+        const cursor = document.getElementById('custom-cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            const moveX = (e.clientX - window.innerWidth / 2) / 50;
+            const moveY = (e.clientY - window.innerHeight / 2) / 50;
+            canvas.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scroll-progress").style.width = scrolled + "%";
+
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.style.background = "rgba(0, 0, 0, 0.9)";
+                nav.style.backdropFilter = "blur(10px)";
+                nav.classList.add('py-4');
+            } else {
+                nav.style.background = "transparent";
+                nav.style.backdropFilter = "none";
+                nav.classList.remove('py-4');
+            }
+        });
+
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                cursor.style.transform = 'scale(2)';
+                cursor.style.borderColor = '#fff';
+            });
+            el.addEventListener('mouseleave', () => {
+                cursor.style.transform = 'scale(1)';
+                cursor.style.borderColor = 'var(--primary)';
+            });
+        });
+    </script>
+</body>
+</html>
